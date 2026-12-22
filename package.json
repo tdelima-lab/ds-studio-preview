@@ -1,0 +1,36 @@
+{
+  "name": "ds-studio",
+  "private": true,
+  "version": "0.1.1",
+  "type": "module",
+  "license": "SEE LICENSE IN LICENSE.md",
+  "description": "DS Studio — ferramenta local para designers criarem, testarem e entregarem design systems (Figma ⇄ tokens ⇄ código ⇄ PR). Opera sobre um workspace externo (o repositório do design system).",
+  "workspaces": [
+    "apps/*",
+    "packages/core",
+    "packages/figma-plugin"
+  ],
+  "scripts": {
+    "dev": "concurrently -n server,platform -c blue,magenta \"npm -w @ds/server run dev\" \"npm -w @ds/platform run dev\"",
+    "ds": "node bin/ds-studio.mjs",
+    "check:template": "node bin/ds-studio.mjs validate --workspace templates/design-system && node bin/ds-studio.mjs build --workspace templates/design-system --platforms web",
+    "preview:build": "node scripts/build-preview.mjs"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.5"
+  },
+  "bin": {
+    "ds-studio": "bin/ds-studio.mjs"
+  },
+  "files": [
+    "bin",
+    "packages/core/src",
+    "packages/builder",
+    "templates"
+  ],
+  "dependencies": {
+    "postcss": "^8.5.35",
+    "postcss-scss": "^4.0.9",
+    "style-dictionary": "^5.0.0"
+  }
+}

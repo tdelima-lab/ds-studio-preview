@@ -1,0 +1,33 @@
+{
+  "name": "Input",
+  "tag": "ds-input",
+  "status": "beta",
+  "description": "Campo de texto de uma linha com label, texto de apoio e mensagem de erro acessível (aria-invalid + aria-describedby).",
+  "tokenGroup": "input",
+  "props": [
+    { "name": "label", "type": "string" },
+    { "name": "placeholder", "type": "string" },
+    { "name": "helper", "type": "string" },
+    { "name": "error", "type": "string", "doc": "Quando presente, ativa o estado de erro." },
+    { "name": "disabled", "type": "boolean", "default": false },
+    { "name": "force-state", "type": "enum", "values": ["hover", "focus"] }
+  ],
+  "dimensions": {},
+  "baseAttrs": { "label": "E-mail", "placeholder": "voce@empresa.com", "helper": "Usaremos para notificações." },
+  "states": [
+    { "id": "default", "label": "Default", "attrs": {}, "trigger": "Repouso" },
+    { "id": "hover", "label": "Hover", "attrs": { "force-state": "hover" }, "trigger": ":hover" },
+    { "id": "focus", "label": "Focus", "attrs": { "force-state": "focus" }, "trigger": ":focus-visible" },
+    { "id": "error", "label": "Error", "attrs": { "error": "Informe um e-mail válido." }, "trigger": "atributo error" },
+    { "id": "disabled", "label": "Disabled", "attrs": { "disabled": "" }, "trigger": "atributo disabled" }
+  ],
+  "anatomy": {
+    "background": { "property": "background-color", "byState": { "default": "input.background.default", "hover": "input.background.default", "focus": "input.background.default", "error": "input.background.default", "disabled": "input.background.disabled" } },
+    "border": { "property": "border-color", "contrastWith": "background", "contrastMin": 3, "byState": { "default": "input.border.default", "hover": "input.border.hover", "focus": "input.border.focus", "error": "input.border.error", "disabled": "input.border.disabled" } },
+    "text": { "property": "color", "contrastWith": "background", "byState": { "default": "input.text.default", "hover": "input.text.default", "focus": "input.text.default", "error": "input.text.default", "disabled": "input.text.disabled" } },
+    "placeholder": { "property": "color", "contrastWith": "background", "all": "input.text.placeholder" },
+    "radius": { "property": "border-radius", "all": "input.radius" },
+    "height": { "property": "height", "all": "input.height" }
+  },
+  "example": "<ds-input label=\"E-mail\" placeholder=\"voce@empresa.com\"></ds-input>"
+}

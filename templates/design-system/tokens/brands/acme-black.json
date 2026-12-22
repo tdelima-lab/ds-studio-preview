@@ -1,0 +1,29 @@
+{
+  "$description": "Acme Black — deriva de acme. Só o que muda: paleta primária neutra e cantos retos.",
+  "brand": {
+    "primary": {
+      "$type": "color",
+      "500": {
+        "$value": "{color.neutral.500}"
+      },
+      "600": {
+        "$value": "{color.neutral.600}"
+      },
+      "700": {
+        "$value": "{color.neutral.700}"
+      },
+      "800": {
+        "$value": "{color.neutral.800}"
+      },
+      "900": {
+        "$value": "{color.neutral.900}"
+      }
+    },
+    "radius": {
+      "control": {
+        "$type": "dimension",
+        "$value": "{radius.none}"
+      }
+    }
+  }
+}

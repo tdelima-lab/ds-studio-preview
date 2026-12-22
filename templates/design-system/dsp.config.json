@@ -1,0 +1,99 @@
+{
+  "prefix": "ds",
+  "tokensDir": "tokens",
+  "paths": {
+    "components": "components",
+    "docs": "docs",
+    "dist": "dist"
+  },
+  "themes": {
+    "brands": [
+      "acme",
+      "nova",
+      {
+        "id": "acme-black",
+        "extends": "acme",
+        "label": "Acme Black"
+      }
+    ],
+    "modes": [
+      "light",
+      "dark"
+    ],
+    "default": {
+      "brand": "acme",
+      "mode": "light"
+    }
+  },
+  "layers": {
+    "primitives": "tokens/primitives/",
+    "brand": "tokens/brands/{brand}.json",
+    "brandMode": "tokens/brands/{brand}.{mode}.json",
+    "semantic": "tokens/semantic/{mode}.json",
+    "foundation": "tokens/semantic/base.json",
+    "components": "tokens/components/"
+  },
+  "figma": {
+    "collections": [
+      {
+        "name": "Primitives",
+        "modes": {
+          "Value": "tokens/primitives/"
+        }
+      },
+      {
+        "name": "Brand",
+        "modes": {
+          "Acme": "tokens/brands/acme.json",
+          "Nova": "tokens/brands/nova.json"
+        }
+      },
+      {
+        "name": "Semantic",
+        "modes": {
+          "Light": "tokens/semantic/light.json",
+          "Dark": "tokens/semantic/dark.json"
+        }
+      },
+      {
+        "name": "Foundation",
+        "modes": {
+          "Value": "tokens/semantic/base.json"
+        }
+      },
+      {
+        "name": "Components",
+        "modes": {
+          "Value": "tokens/components/"
+        }
+      }
+    ]
+  },
+  "platforms": [
+    "web",
+    "ios",
+    "android"
+  ],
+  "git": {
+    "provider": "github",
+    "baseUrl": "https://github.com",
+    "owner": "",
+    "repo": "",
+    "baseBranch": "main",
+    "remote": "origin",
+    "pushVia": "token",
+    "branchPrefix": "ds/"
+  },
+  "governed": [
+    "tokens",
+    "components",
+    "docs",
+    "stories",
+    "diagnostics",
+    "dsp.config.json"
+  ],
+  "diagnostics": {
+    "gridBase": 4,
+    "deltaE": 2
+  }
+}

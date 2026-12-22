@@ -1,0 +1,29 @@
+# Governança do design system no Bitbucket Pipelines: todo PR (inclusive os abertos pelo DS Studio) passa por aqui.
+# Se o repositório do ds-studio for privado, crie a variável segura DS_STUDIO_TOKEN
+# (Repository settings → Repository variables) com um token de leitura do ds-studio.
+image: node:22
+
+definitions:
+  steps:
+    - step: &governanca
+        name: Governança (validação, build, docs, Storybook)
+        caches:
+          - node
+        script:
+          - if [ -n "$DS_STUDIO_TOKEN" ]; then git config --global url."https://x-access-token:${DS_STUDIO_TOKEN}@github.com/".insteadOf "https://github.com/"; git config --global url."https://x-access-token:${DS_STUDIO_TOKEN}@github.com/".insteadOf "ssh://git@github.com/"; fi
+          - npm install --no-audit --no-fund
+          - npx ds-studio validate
+          - npx ds-studio build
+          - npx ds-studio docs && git diff --exit-code docs/
+          - npx storybook build -o storybook-static
+        artifacts:
+          - dist/**
+          - storybook-static/**
+
+pipelines:
+  pull-requests:
+    '**':
+      - step: *governanca
+  branches:
+    main:
+      - step: *governanca

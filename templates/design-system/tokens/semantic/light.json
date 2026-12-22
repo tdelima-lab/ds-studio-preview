@@ -1,0 +1,118 @@
+{
+  "color": {
+    "$type": "color",
+    "bg": {
+      "canvas": {
+        "$value": "{color.neutral.0}"
+      },
+      "surface": {
+        "$value": "{color.neutral.50}"
+      },
+      "muted": {
+        "$value": "{color.neutral.100}"
+      }
+    },
+    "text": {
+      "primary": {
+        "$value": "{color.neutral.950}"
+      },
+      "secondary": {
+        "$value": "{color.neutral.600}"
+      },
+      "muted": {
+        "$value": "{color.neutral.500}"
+      },
+      "disabled": {
+        "$value": "{color.neutral.400}"
+      },
+      "on-action": {
+        "$value": "{color.neutral.0}"
+      },
+      "on-danger": {
+        "$value": "{color.neutral.0}"
+      }
+    },
+    "border": {
+      "default": {
+        "$value": "{color.neutral.200}"
+      },
+      "strong": {
+        "$value": "{color.neutral.300}"
+      },
+      "disabled": {
+        "$value": "{color.neutral.200}"
+      },
+      "control": {
+        "$value": "{color.neutral.500}",
+        "$description": "Borda de controles interativos — mínimo 3:1 (WCAG 1.4.11)."
+      }
+    },
+    "action": {
+      "primary": {
+        "default": {
+          "$value": "{brand.primary.600}"
+        },
+        "hover": {
+          "$value": "{brand.primary.700}"
+        },
+        "pressed": {
+          "$value": "{brand.primary.800}"
+        },
+        "disabled": {
+          "$value": "{color.neutral.200}"
+        }
+      },
+      "secondary": {
+        "default": {
+          "$value": "{color.neutral.100}"
+        },
+        "hover": {
+          "$value": "{color.neutral.200}"
+        },
+        "pressed": {
+          "$value": "{color.neutral.300}"
+        },
+        "disabled": {
+          "$value": "{color.neutral.100}"
+        }
+      }
+    },
+    "feedback": {
+      "danger": {
+        "default": {
+          "$value": "{color.red.600}"
+        },
+        "hover": {
+          "$value": "{color.red.700}"
+        },
+        "pressed": {
+          "$value": "{color.red.800}"
+        },
+        "subtle": {
+          "$value": "{color.red.50}"
+        }
+      },
+      "success": {
+        "default": {
+          "$value": "{color.green.600}"
+        },
+        "subtle": {
+          "$value": "{color.green.50}"
+        }
+      },
+      "warning": {
+        "default": {
+          "$value": "{color.amber.600}"
+        },
+        "subtle": {
+          "$value": "{color.amber.50}"
+        }
+      }
+    },
+    "focus": {
+      "ring": {
+        "$value": "{brand.primary.500}"
+      }
+    }
+  }
+}

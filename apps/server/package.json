@@ -1,0 +1,15 @@
+{
+  "name": "@ds/server",
+  "version": "0.1.0",
+  "type": "module",
+  "private": true,
+  "description": "Servidor local do DS Studio: tokens, build (Style Dictionary), ponte do plugin Figma, git e PR no Gitea.",
+  "scripts": {
+    "dev": "node --watch-path=src src/index.js",
+    "start": "node src/index.js"
+  },
+  "dependencies": {
+    "express": "^5.1.0",
+    "fflate": "^0.8.4"
+  }
+}

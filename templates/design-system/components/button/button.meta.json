@@ -1,0 +1,32 @@
+{
+  "name": "Button",
+  "tag": "ds-button",
+  "status": "beta",
+  "description": "Dispara uma ação. Use primary para a ação principal da tela (uma por contexto), secondary para ações de apoio e danger para ações destrutivas.",
+  "tokenGroup": "button",
+  "props": [
+    { "name": "variant", "type": "enum", "values": ["primary", "secondary", "danger"], "default": "primary" },
+    { "name": "size", "type": "enum", "values": ["sm", "md", "lg"], "default": "md" },
+    { "name": "disabled", "type": "boolean", "default": false },
+    { "name": "force-state", "type": "enum", "values": ["hover", "pressed", "focus"], "doc": "Só para documentação e testes visuais." }
+  ],
+  "dimensions": { "variant": ["primary", "secondary", "danger"] },
+  "states": [
+    { "id": "default", "label": "Default", "attrs": {}, "trigger": "Repouso" },
+    { "id": "hover", "label": "Hover", "attrs": { "force-state": "hover" }, "trigger": ":hover" },
+    { "id": "pressed", "label": "Pressed", "attrs": { "force-state": "pressed" }, "trigger": ":active" },
+    { "id": "focus", "label": "Focus", "attrs": { "force-state": "focus" }, "trigger": ":focus-visible (teclado)" },
+    { "id": "disabled", "label": "Disabled", "attrs": { "disabled": "" }, "trigger": "atributo disabled" }
+  ],
+  "anatomy": {
+    "background": { "property": "background-color", "byState": { "default": "button.{variant}.background.default", "hover": "button.{variant}.background.hover", "pressed": "button.{variant}.background.pressed", "focus": "button.{variant}.background.default", "disabled": "button.{variant}.background.disabled" } },
+    "label": { "property": "color", "contrastWith": "background", "byState": { "default": "button.{variant}.text.default", "hover": "button.{variant}.text.default", "pressed": "button.{variant}.text.default", "focus": "button.{variant}.text.default", "disabled": "button.{variant}.text.disabled" } },
+    "focus-ring": { "property": "outline-color", "byState": { "focus": "button.focus.ring.color" } },
+    "focus-ring-width": { "property": "outline-width", "byState": { "focus": "button.focus.ring.width" } },
+    "radius": { "property": "border-radius", "all": "button.radius" },
+    "height": { "property": "height", "all": "button.md.height" },
+    "padding-x": { "property": "padding-inline", "all": "button.md.padding-x" },
+    "font-weight": { "property": "font-weight", "all": "button.font-weight" }
+  },
+  "example": "<ds-button variant=\"primary\">Salvar</ds-button>"
+}

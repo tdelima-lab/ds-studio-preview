@@ -1,0 +1,6 @@
+{
+  "name": "@ds/figma-plugin",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Plugin de desenvolvimento: sincroniza Figma Variables com o DS Studio local (funciona em qualquer plano do Figma)."
+}

@@ -1,0 +1,154 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8" />
+<style>
+  :root { --bg: var(--figma-color-bg, #fff); --fg: var(--figma-color-text, #09090b); --muted: var(--figma-color-text-secondary, #71717a);
+    --border: var(--figma-color-border, #e4e4e7); --primary: var(--figma-color-bg-brand, #18181b); --on-primary: var(--figma-color-text-onbrand, #fff);
+    --ok: #16a34a; --bad: #dc2626; --r: 6px; }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 16px; font: 12px/1.5 Inter, system-ui, sans-serif; background: var(--bg); color: var(--fg); display: grid; gap: 12px; }
+  h1 { font-size: 14px; margin: 0; font-weight: 600; }
+  p { margin: 0; color: var(--muted); }
+  .card { border: 1px solid var(--border); border-radius: 8px; padding: 12px; display: grid; gap: 8px; }
+  .row { display: flex; align-items: center; gap: 8px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--bad); }
+  .dot.on { background: var(--ok); }
+  input[type=text] { width: 100%; height: 32px; padding: 0 8px; border: 1px solid var(--border); border-radius: var(--r); background: transparent; color: var(--fg); font: inherit; }
+  button { height: 32px; border-radius: var(--r); border: 1px solid var(--border); background: transparent; color: var(--fg); font: inherit; font-weight: 500; cursor: pointer; padding: 0 12px; }
+  button.primary { background: var(--primary); color: var(--on-primary); border-color: transparent; }
+  button:disabled { opacity: .5; cursor: not-allowed; }
+  select { height: 24px; border: 1px solid var(--border); border-radius: var(--r); background: transparent; color: var(--fg); font: inherit; }
+  label { display: flex; gap: 6px; align-items: center; color: var(--muted); }
+  .field { display: grid; gap: 4px; }
+  #pairing { font-family: ui-monospace, monospace; text-transform: uppercase; }
+  #pairing[aria-invalid=true] { border-color: var(--bad); }
+  #log { max-height: 120px; overflow: auto; font-family: ui-monospace, monospace; font-size: 11px; color: var(--muted); white-space: pre-wrap; }
+</style>
+</head>
+<body>
+  <div class="row" style="justify-content: space-between"><div><h1>DS Studio Sync</h1><p data-i18n="subtitle"></p></div>
+    <select id="lang" aria-label="Idioma / Language"><option value="pt-BR">PT</option><option value="en">EN</option></select></div>
+  <div class="card">
+    <div class="row"><span id="dot" class="dot"></span><strong id="status" data-i18n="searching"></strong></div>
+    <input id="url" type="text" value="http://localhost:4300" data-i18n-aria="serverUrl" />
+    <div class="field"><label for="pairing" data-i18n="pairing"></label>
+      <input id="pairing" type="text" placeholder="XXXXX-XXXXX" maxlength="16" autocomplete="off" spellcheck="false" aria-describedby="pairing-d" />
+      <p id="pairing-d" data-i18n="pairing.d"></p></div>
+    <label><input id="auto" type="checkbox" checked /> <span data-i18n="auto"></span></label>
+  </div>
+  <div class="card">
+    <button id="pull" class="primary" data-i18n="pull"></button>
+    <p data-i18n="pull.d"></p>
+    <button id="push" data-i18n="push"></button>
+    <p data-i18n="push.d"></p>
+    <label><input id="removeMissing" type="checkbox" /> <span data-i18n="removeMissing"></span></label>
+  </div>
+  <div id="log"></div>
+<script>
+  // PT/EN — mesma regra da plataforma: todo texto nasce nos dois idiomas. Cada chave é [pt-BR, en].
+  const I18N = {
+    subtitle: ['Figma Variables ⇄ tokens do repositório', 'Figma Variables ⇄ repository tokens'],
+    searching: ['Procurando o servidor…', 'Looking for the server…'],
+    serverUrl: ['URL do servidor', 'Server URL'],
+    pairing: ['Código de pareamento', 'Pairing code'],
+    'pairing.d': ['Copie da página Figma do DS Studio. Uma vez por computador.', 'Copy it from the Figma page in DS Studio. Once per computer.'],
+    unpaired: ['Falta parear: digite o código', 'Not paired: enter the code'],
+    unpairedWrong: ['O código não confere', 'The code does not match'],
+    auto: ['Atender pedidos da plataforma automaticamente', 'Handle platform requests automatically'],
+    pull: ['Enviar Variables → plataforma', 'Send Variables → platform'],
+    'pull.d': ['Lê todas as coleções locais e envia para revisão (diff) no DS Studio.', 'Reads every local collection and sends it for review (diff) in DS Studio.'],
+    push: ['Atualizar Figma ← plataforma', 'Update Figma ← platform'],
+    'push.d': ['Cria/atualiza coleções, modos e variables a partir dos tokens.', 'Creates/updates collections, modes and variables from the tokens.'],
+    removeMissing: ['Remover variables que não existem nos tokens', 'Remove variables that do not exist in the tokens'],
+    reading: ['Lendo Variables…', 'Reading Variables…'],
+    sent: ['Enviado: {cols} coleções, {n} variables → {diff} diferença(s). Revise na plataforma.', 'Sent: {cols} collections, {n} variables → {diff} difference(s). Review them in the platform.'],
+    downloading: ['Baixando tokens…', 'Downloading tokens…'],
+    updated: ['Figma atualizado: {created} criadas, {updated} atualizadas, {removed} removidas.', 'Figma updated: {created} created, {updated} updated, {removed} removed.'],
+    connected: ['Conectado ao DS Studio', 'Connected to DS Studio'],
+    offline: ['Servidor offline — rode npm run dev', 'Server offline — run npm run dev'],
+    request: ['Pedido da plataforma: {kind}', 'Platform request: {kind}'],
+    'kind.pull': ['leitura', 'read'],
+    'kind.push': ['atualização', 'update'],
+    'w.figma-collection-unmapped': ['Coleção "{collection}" não mapeada em dsp.config.json — ignorada.', 'Collection "{collection}" is not mapped in dsp.config.json — ignored.'],
+    'w.figma-mode-unmapped': ['Modo "{mode}" da coleção "{collection}" não mapeado — ignorado.', 'Mode "{mode}" of collection "{collection}" is not mapped — ignored.'],
+  };
+  let lang = /^pt/i.test(navigator.language) ? 'pt-BR' : 'en';
+  const t = (k, p = {}) => (I18N[k]?.[lang === 'en' ? 1 : 0] ?? k).replace(/\{(\w+)\}/g, (_, x) => p[x] ?? `{${x}}`);
+  function applyLang(l) {
+    lang = l; document.documentElement.lang = l; document.getElementById('lang').value = l;
+    document.querySelectorAll('[data-i18n]').forEach((el) => { el.textContent = t(el.dataset.i18n); });
+    document.querySelectorAll('[data-i18n-aria]').forEach((el) => el.setAttribute('aria-label', t(el.dataset.i18nAria)));
+  }
+  const $ = (id) => document.getElementById(id);
+  const log = (m) => { $('log').textContent = `${new Date().toLocaleTimeString()}  ${m}\n` + $('log').textContent; };
+  let info = {}; let ready = false; let busy = false; const waiting = new Map();
+  const base = () => $('url').value.replace(/\/$/, '');
+  const call = (type, extra = {}) => new Promise((resolve, reject) => {
+    const id = Math.random().toString(36).slice(2); waiting.set(id, { resolve, reject });
+    parent.postMessage({ pluginMessage: { type, id, ...extra } }, '*');
+  });
+  onmessage = (e) => {
+    const m = e.data.pluginMessage; if (!m) return;
+    if (m.type === 'info') { info = m; return; }
+    if (m.type === 'prefs') {
+      if (m.lang && m.lang !== lang) applyLang(m.lang);
+      if (m.pairing && !$('pairing').value) $('pairing').value = m.pairing; // não apaga o que a pessoa já digitou
+      start(); return;
+    }
+    const w = waiting.get(m.id); if (!w) return; waiting.delete(m.id);
+    m.type === 'error' ? w.reject(new Error(m.message)) : w.resolve(m);
+  };
+  async function api(path, opts = {}) {
+    const r = await fetch(base() + path, { ...opts, headers: { 'Content-Type': 'application/json', 'X-DS-Pairing': $('pairing').value.replace(/[^a-z0-9]/gi, '') } });
+    const j = await r.json();
+    if (!r.ok) throw Object.assign(new Error(j.code === 'PLUGIN_UNPAIRED' ? t(unpairedKey()) : j.error || r.status), { code: j.code });
+    return j;
+  }
+  const unpairedKey = () => ($('pairing').value.trim() ? 'unpairedWrong' : 'unpaired');
+  async function pull() {
+    busy = true; log(t('reading'));
+    try {
+      const { payload } = await call('export');
+      const n = payload.collections.reduce((s, c) => s + c.variables.length, 0);
+      const r = await api('/api/figma/import', { method: 'POST', body: JSON.stringify({ payload }) });
+      log(t('sent', { cols: payload.collections.length, n, diff: r.diff.length }));
+      r.warnings.forEach((w) => log('! ' + (w.code ? t('w.' + w.code, w.params) : (w.message ?? w))));
+    } catch (e) { log('✗ ' + e.message); } finally { busy = false; }
+  }
+  async function push() {
+    busy = true; log(t('downloading'));
+    try {
+      const payload = await api('/api/figma/export');
+      const { report } = await call('import', { payload, options: { removeMissing: $('removeMissing').checked, lang } });
+      await api('/api/figma/pushed', { method: 'POST', body: JSON.stringify({ ...report, fileName: info.fileName }) });
+      log(t('updated', report));
+      report.errors.forEach((e) => log('! ' + e));
+    } catch (e) { log('✗ ' + e.message); } finally { busy = false; }
+  }
+  $('pull').onclick = pull; $('push').onclick = push;
+  $('pairing').oninput = () => { parent.postMessage({ pluginMessage: { type: 'pairing', pairing: $('pairing').value.trim().toUpperCase() } }, '*'); start(); tick(); };
+  $('lang').onchange = (e) => { applyLang(e.target.value); parent.postMessage({ pluginMessage: { type: 'lang', lang } }, '*'); };
+  applyLang(lang);
+  // Espera o código salvo para não piscar "Falta parear" ao abrir; se ele não vier, conecta mesmo assim.
+  function start() { if (ready) return; ready = true; tick(); }
+  setTimeout(start, 1500);
+  async function tick() {
+    if (!ready) return;
+    try {
+      const { request } = await api('/api/figma/ping', { method: 'POST', body: JSON.stringify({ fileName: info.fileName, user: info.user, collections: info.collections }) });
+      $('dot').classList.add('on'); $('status').textContent = t('connected'); $('pairing').removeAttribute('aria-invalid');
+      if (request && $('auto').checked && !busy) { log(t('request', { kind: t('kind.' + request.kind) })); request.kind === 'pull' ? await pull() : await push(); }
+    } catch (e) {
+      const unpaired = e.code === 'PLUGIN_UNPAIRED';
+      $('dot').classList.remove('on'); $('status').textContent = t(unpaired ? unpairedKey() : 'offline');
+      $('pairing').setAttribute('aria-invalid', String(unpaired && unpairedKey() === 'unpairedWrong'));
+    }
+  }
+  parent.postMessage({ pluginMessage: { type: 'prefs' } }, '*');
+  parent.postMessage({ pluginMessage: { type: 'info' } }, '*');
+  setInterval(() => parent.postMessage({ pluginMessage: { type: 'info' } }, '*'), 10000);
+  setInterval(tick, 2000);
+</script>
+</body>
+</html>

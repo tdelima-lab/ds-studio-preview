@@ -1,0 +1,11 @@
+{
+  "$description": "Acme Black no modo dark — anel de foco claro sobre o fundo escuro.",
+  "color": {
+    "$type": "color",
+    "focus": {
+      "ring": {
+        "$value": "{color.neutral.200}"
+      }
+    }
+  }
+}

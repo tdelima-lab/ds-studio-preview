@@ -1,0 +1,143 @@
+{
+  "button": {
+    "$description": "Botão de ação. Estados: default, hover, pressed, focus, disabled.",
+    "primary": {
+      "background": {
+        "$type": "color",
+        "default": {
+          "$value": "{color.action.primary.default}"
+        },
+        "hover": {
+          "$value": "{color.action.primary.hover}"
+        },
+        "pressed": {
+          "$value": "{color.action.primary.pressed}"
+        },
+        "disabled": {
+          "$value": "{color.action.primary.disabled}"
+        }
+      },
+      "text": {
+        "$type": "color",
+        "default": {
+          "$value": "{color.text.on-action}"
+        },
+        "disabled": {
+          "$value": "{color.text.disabled}"
+        }
+      }
+    },
+    "secondary": {
+      "background": {
+        "$type": "color",
+        "default": {
+          "$value": "{color.action.secondary.default}"
+        },
+        "hover": {
+          "$value": "{color.action.secondary.hover}"
+        },
+        "pressed": {
+          "$value": "{color.action.secondary.pressed}"
+        },
+        "disabled": {
+          "$value": "{color.action.secondary.disabled}"
+        }
+      },
+      "text": {
+        "$type": "color",
+        "default": {
+          "$value": "{color.text.primary}"
+        },
+        "disabled": {
+          "$value": "{color.text.disabled}"
+        }
+      }
+    },
+    "danger": {
+      "background": {
+        "$type": "color",
+        "default": {
+          "$value": "{color.feedback.danger.default}"
+        },
+        "hover": {
+          "$value": "{color.feedback.danger.hover}"
+        },
+        "pressed": {
+          "$value": "{color.feedback.danger.pressed}"
+        },
+        "disabled": {
+          "$value": "{color.action.primary.disabled}"
+        }
+      },
+      "text": {
+        "$type": "color",
+        "default": {
+          "$value": "{color.text.on-danger}"
+        },
+        "disabled": {
+          "$value": "{color.text.disabled}"
+        }
+      }
+    },
+    "focus": {
+      "ring": {
+        "color": {
+          "$type": "color",
+          "$value": "{color.focus.ring}"
+        },
+        "width": {
+          "$type": "dimension",
+          "$value": "{focus.ring.width}"
+        },
+        "offset": {
+          "$type": "dimension",
+          "$value": "{focus.ring.offset}"
+        }
+      }
+    },
+    "radius": {
+      "$type": "dimension",
+      "$value": "{shape.control}"
+    },
+    "font-weight": {
+      "$type": "fontWeight",
+      "$value": "{typography.label.weight}"
+    },
+    "sm": {
+      "$type": "dimension",
+      "height": {
+        "$value": "32px"
+      },
+      "padding-x": {
+        "$value": "{space.3}"
+      },
+      "font-size": {
+        "$value": "{font.size.xs}"
+      }
+    },
+    "md": {
+      "$type": "dimension",
+      "height": {
+        "$value": "40px"
+      },
+      "padding-x": {
+        "$value": "{space.4}"
+      },
+      "font-size": {
+        "$value": "{font.size.sm}"
+      }
+    },
+    "lg": {
+      "$type": "dimension",
+      "height": {
+        "$value": "48px"
+      },
+      "padding-x": {
+        "$value": "{space.6}"
+      },
+      "font-size": {
+        "$value": "{font.size.md}"
+      }
+    }
+  }
+}

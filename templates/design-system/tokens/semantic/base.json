@@ -1,0 +1,68 @@
+{
+  "space-inset": {
+    "$type": "dimension",
+    "xs": {
+      "$value": "{space.1}"
+    },
+    "sm": {
+      "$value": "{space.2}"
+    },
+    "md": {
+      "$value": "{space.3}"
+    },
+    "lg": {
+      "$value": "{space.4}"
+    }
+  },
+  "space-stack": {
+    "$type": "dimension",
+    "sm": {
+      "$value": "{space.2}"
+    },
+    "md": {
+      "$value": "{space.4}"
+    },
+    "lg": {
+      "$value": "{space.6}"
+    }
+  },
+  "shape": {
+    "$type": "dimension",
+    "control": {
+      "$value": "{brand.radius.control}"
+    },
+    "surface": {
+      "$value": "{radius.lg}"
+    }
+  },
+  "focus": {
+    "ring": {
+      "width": {
+        "$type": "dimension",
+        "$value": "{border.width.thick}"
+      },
+      "offset": {
+        "$type": "dimension",
+        "$value": "{border.width.thick}"
+      }
+    }
+  },
+  "typography": {
+    "body": {
+      "family": {
+        "$type": "fontFamily",
+        "$value": "{brand.font.family}"
+      },
+      "size": {
+        "$type": "dimension",
+        "$value": "{font.size.sm}"
+      }
+    },
+    "label": {
+      "weight": {
+        "$type": "fontWeight",
+        "$value": "{font.weight.medium}"
+      }
+    }
+  }
+}

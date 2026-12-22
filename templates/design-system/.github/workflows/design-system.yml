@@ -1,0 +1,35 @@
+# Governança do design system: todo PR (inclusive os abertos pelo DS Studio) passa por aqui.
+name: design-system
+on:
+  pull_request:
+  push:
+    branches: [main]
+jobs:
+  governanca:
+    runs-on: ubuntu-latest
+    env:
+      DS_STUDIO_TOKEN: ${{ secrets.DS_STUDIO_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      # Se o repositório {{toolRepo}} for privado, crie o secret DS_STUDIO_TOKEN
+      # (fine-grained, Contents: read no ds-studio). Se for público, este passo não faz nada.
+      - name: Acesso ao ds-studio (privado)
+        if: env.DS_STUDIO_TOKEN != ''
+        run: |
+          git config --global url."https://x-access-token:${DS_STUDIO_TOKEN}@github.com/".insteadOf "https://github.com/"
+          git config --global url."https://x-access-token:${DS_STUDIO_TOKEN}@github.com/".insteadOf "ssh://git@github.com/"
+      - run: npm install --no-audit --no-fund
+      - name: Validar tokens (naming, aliases, camadas, contraste WCAG)
+        run: npx ds-studio validate
+      - name: Build Style Dictionary (web, iOS, Android)
+        run: npx ds-studio build
+      - name: Docs geradas estão atualizadas
+        run: npx ds-studio docs && git diff --exit-code docs/
+      - name: Storybook
+        run: npx storybook build -o storybook-static
+      - uses: actions/upload-artifact@v4
+        with: { name: tokens-dist, path: dist }
+      - uses: actions/upload-artifact@v4
+        with: { name: storybook, path: storybook-static }

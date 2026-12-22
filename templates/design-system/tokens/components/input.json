@@ -1,0 +1,84 @@
+{
+  "input": {
+    "$description": "Campo de texto. Estados: default, hover, focus, error, disabled.",
+    "background": {
+      "$type": "color",
+      "default": {
+        "$value": "{color.bg.canvas}"
+      },
+      "disabled": {
+        "$value": "{color.bg.muted}"
+      }
+    },
+    "border": {
+      "$type": "color",
+      "default": {
+        "$value": "{color.border.control}"
+      },
+      "hover": {
+        "$value": "{color.text.secondary}"
+      },
+      "focus": {
+        "$value": "{color.focus.ring}"
+      },
+      "error": {
+        "$value": "{color.feedback.danger.default}"
+      },
+      "disabled": {
+        "$value": "{color.border.disabled}"
+      }
+    },
+    "text": {
+      "$type": "color",
+      "default": {
+        "$value": "{color.text.primary}"
+      },
+      "placeholder": {
+        "$value": "{color.text.muted}"
+      },
+      "disabled": {
+        "$value": "{color.text.disabled}"
+      },
+      "helper": {
+        "$value": "{color.text.secondary}"
+      },
+      "error": {
+        "$value": "{color.feedback.danger.default}"
+      }
+    },
+    "label": {
+      "color": {
+        "$type": "color",
+        "$value": "{color.text.primary}"
+      },
+      "weight": {
+        "$type": "fontWeight",
+        "$value": "{typography.label.weight}"
+      }
+    },
+    "radius": {
+      "$type": "dimension",
+      "$value": "{shape.control}"
+    },
+    "height": {
+      "$type": "dimension",
+      "$value": "40px"
+    },
+    "padding-x": {
+      "$type": "dimension",
+      "$value": "{space-inset.md}"
+    },
+    "font-size": {
+      "$type": "dimension",
+      "$value": "{font.size.sm}"
+    },
+    "focus": {
+      "ring": {
+        "width": {
+          "$type": "dimension",
+          "$value": "{focus.ring.width}"
+        }
+      }
+    }
+  }
+}

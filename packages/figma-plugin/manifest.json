@@ -1,0 +1,15 @@
+{
+  "name": "DS Studio Sync",
+  "id": "ds-studio-sync-local",
+  "api": "1.0.0",
+  "main": "code.js",
+  "ui": "ui.html",
+  "editorType": ["figma"],
+  "documentAccess": "dynamic-page",
+  "permissions": ["currentuser"],
+  "networkAccess": {
+    "allowedDomains": ["none"],
+    "devAllowedDomains": ["http://localhost:4300"],
+    "reasoning": "Conversa apenas com o servidor local do DS Studio rodando na máquina do designer."
+  }
+}

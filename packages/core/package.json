@@ -1,0 +1,14 @@
+{
+  "name": "@ds/core",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Núcleo compartilhado: leitura, resolução de aliases, temas, contraste, mapeamento Figma ↔ tokens, diff e semver.",
+  "exports": {
+    ".": "./src/index.js",
+    "./node": "./src/node.js"
+  },
+  "dependencies": {
+    "postcss": "^8.5.35",
+    "postcss-scss": "^4.0.9"
+  }
+}
