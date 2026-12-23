@@ -46,10 +46,10 @@ export function Gauge({ value, label }) {
 
 /* ---------- Lista de medidas (uma barra por medida) ---------- */
 const MEASURES = ['figmaRepo', 'figmaCode', 'governance', 'contrast', 'codeAdoption'];
-const HOW = { noFigmaRead: 'figma', noReconcile: 'diagnostics', noTokens: 'figma', noComponents: 'components', noContrastPairs: 'components', noCodeDiagnostic: 'diagnostics' };
+const HOW = { noFigmaRead: 'figma', noReconcile: 'diagnostics', noTokens: 'figma', noComponents: 'components', noContrastPairs: 'components', noCodeDiagnostic: 'diagnostics', noStylesRead: 'diagnostics' };
 
 function detailOf(key, m, t) {
-  if (m.value == null) return t(`ov.health.reason.${m.reason}`);
+  if (m.value == null) return t(`ov.health.reason.${m.reason}`, { source: m.source ?? '—' });
   const when = m.at ? ` · ${since(m.at, t)}` : '';
   const who = m.by ? ` · ${m.by}` : '';
   switch (key) {

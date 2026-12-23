@@ -6,7 +6,7 @@ Ferramenta **local** para o designer criar, testar e entregar o design system, d
 
 ![Visão geral: o fluxo do Figma ao pull request e a nota de saúde do design system](docs/images/overview.pt.png)
 
-> **Versão de avaliação (v0.1.1).** Você pode testar o DS Studio de graça por até 31 dias, para você ou para a sua empresa. Funciona de ponta a ponta e tem [limites conhecidos](#limites-conhecidos). Conte o que achou nas [issues](https://github.com/tdelima-lab/ds-studio-preview/issues).
+> **Versão de avaliação (v0.1.2).** Você pode testar o DS Studio de graça por até 31 dias, para você ou para a sua empresa. Funciona de ponta a ponta e tem [limites conhecidos](#limites-conhecidos). Conte o que achou nas [issues](https://github.com/tdelima-lab/ds-studio-preview/issues).
 
 ## O que faz
 
@@ -71,6 +71,7 @@ Deixe a pasta do design system num repositório git próprio, com pelo menos um 
 ## Limites conhecidos
 
 - O plugin do Figma sincroniza **Variables**. Estilos de texto, efeitos e componentes ficam de fora.
+- O diagnóstico de código lê CSS, SCSS e blocos de CSS dentro dos componentes. Estilos escritos como objetos JavaScript (`sx`, `styled({})`, como no MUI) ainda não são lidos.
 - O plugin não está na Figma Community, por isso é importado à mão.
 - A interface está em português e inglês, mas o template, as mensagens da linha de comando e a documentação gerada estão só em português.
 - Desenvolvido no macOS. Instalação, testes e build também rodam no Linux. Não foi testado no Windows.

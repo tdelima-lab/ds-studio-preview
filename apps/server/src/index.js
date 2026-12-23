@@ -617,7 +617,8 @@ async function healthScores(cfg, current) {
   const code = cfile && JSON.parse(await fs.readFile(path.join(cdir, cfile), 'utf8').catch(() => 'null'));
   scores.codeAdoption = code?.summary?.tokenizedPct != null
     ? { value: code.summary.tokenizedPct / 100, at: code.ranAt, by: code.ranBy?.name ?? null, source: code.source?.name ?? null, hardcoded: code.summary.hardcoded ?? 0 }
-    : { value: null, reason: 'noCodeDiagnostic' };
+    // rodou e não leu nenhum valor (pasta sem estilos, ou estilos num formato não suportado) ≠ nunca rodou
+    : code?.summary ? { value: null, reason: 'noStylesRead', source: code.source?.name ?? null } : { value: null, reason: 'noCodeDiagnostic' };
 
   const measured = Object.values(scores).filter((x) => x.value != null);
   return { scores, overall: measured.length ? measured.reduce((n, x) => n + x.value, 0) / measured.length : null, measured: measured.length, of: Object.keys(scores).length };

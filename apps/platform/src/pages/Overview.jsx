@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Braces, GitCompare, ShieldCheck, Hammer, Activity } from 'lucide-react';
 import { api } from '../lib/api.js';
 import { useStudio } from '../lib/store.jsx';
+import { figmaStep } from '../lib/figma-state.js';
 import { Card, Badge, BumpBadge, Empty, Rich, CurtainNumber, Skeleton, SkeletonGate, Pending, Tooltip } from '../ui/index.jsx';
 import { navigate } from '../App.jsx';
 import { HealthCard, LastChangeCard, ThemeTree, OverviewSkeleton } from './OverviewHealth.jsx';
@@ -25,8 +26,12 @@ export default function Overview() {
   const errors = git?.issues.filter((i) => i.level === 'error') ?? [];
   const contrastErrors = errors.filter((i) => i.rule === 'contrast');
   const themes = config.themes.brands.length * config.themes.modes.length; // inclui derivados
+  const fig = figmaStep(figma);
+  const figmaText = fig.state === 'warn'
+    ? [fig.changes && t('ov.step.figma.changes', { n: fig.changes }), fig.unmapped && t('ov.step.figma.unmapped', { n: fig.unmapped })].filter(Boolean).join(' · ')
+    : figma.connected ? t('ov.step.figma.on', { file: figma.plugin?.fileName ? ` · ${figma.plugin.fileName}` : '' }) : t('ov.step.figma.off');
   const steps = [
-    { path: 'figma', t: t('nav.figma'), d: figma.connected ? t('ov.step.figma.on', { file: figma.plugin?.fileName ? ` · ${figma.plugin.fileName}` : '' }) : t('ov.step.figma.off'), s: figma.pending ? 'warn' : figma.connected ? 'done' : '' },
+    { path: 'figma', t: t('nav.figma'), d: figmaText, s: fig.state },
     { path: 'tokens', t: t('nav.tokens'), d: t('ov.step.tokens', { n: theme.length }), s: errors.length ? 'warn' : 'done' },
     { path: 'themes', t: t('nav.themes'), d: t('ov.step.themes', { n: themes }), s: 'done' },
     { path: 'components', t: t('nav.components'), d: t('ov.step.components', { n: components.length, fails: contrastErrors.length }), s: componentCount === 0 ? '' : contrastErrors.length ? 'warn' : 'done', off: componentCount === 0 },
