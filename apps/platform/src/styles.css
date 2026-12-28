@@ -176,6 +176,9 @@ table.table { width: 100%; border-collapse: collapse; font-size: calc(14px * var
 .alert svg { width: 16px; height: 16px; margin-top: 2px; }
 .alert .title { font-weight: 500; }
 .alert .desc { grid-column: 2; color: var(--muted-foreground); font-size: calc(13px * var(--fs, 1)); }
+.alert-details { margin-top: 8px; }
+.alert-details summary { cursor: pointer; width: fit-content; }
+.alert-details[open] summary { margin-bottom: 4px; }
 .alert-danger { color: var(--destructive); border-color: color-mix(in srgb, var(--destructive) 40%, transparent); }
 .alert-success { color: var(--success); border-color: color-mix(in srgb, var(--success) 40%, transparent); }
 .alert-warning { color: var(--warning); border-color: color-mix(in srgb, var(--warning) 40%, transparent); }
@@ -661,3 +664,19 @@ html[data-a11y="on"] .table tbody tr.has-issue.error { background: color-mix(in 
 .pairing { display: grid; gap: 6px; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border); }
 .pairing-code { justify-self: start; font-size: calc(16px * var(--fs, 1)); line-height: 1.5; font-weight: 600; letter-spacing: .06em; user-select: all; }
 .pairing-actions { gap: 6px; flex-wrap: wrap; }
+
+/* Visão geral: o fluxo em linha do tempo, com o estado de cada passo */
+.flow-line { list-style: none; margin: 0; padding: 0; }
+.flow-item { --flow: var(--border); position: relative; display: grid; grid-template-columns: calc(24px * var(--fs, 1)) minmax(0, 1fr); column-gap: 12px; padding-bottom: 20px; }
+.flow-item:last-child { padding-bottom: 0; }
+.flow-item:not(:last-child)::before { content: ''; position: absolute; left: calc(12px * var(--fs, 1) - 1px); top: calc(24px * var(--fs, 1) + 4px); bottom: 4px; width: 2px; border-radius: 1px; background: var(--flow); }
+.flow-item.done { --flow: color-mix(in srgb, var(--success) 45%, var(--border)); }
+.flow-item .num { width: calc(24px * var(--fs, 1)); height: calc(24px * var(--fs, 1)); box-sizing: border-box; border-radius: 50%; display: grid; place-items: center; line-height: 1; font-size: calc(12px * var(--fs, 1)); font-weight: 600; border: 1px solid var(--border); background: var(--card); color: var(--muted-foreground); }
+.flow-item.done .num { background: var(--success); border-color: transparent; color: #fff; }
+.flow-item.warn .num { background: var(--warning); border-color: transparent; color: #fff; }
+.flow-body { min-width: 0; }
+.flow-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; min-height: calc(24px * var(--fs, 1)); font-size: calc(14px * var(--fs, 1)); }
+.flow-now { margin-top: 2px; font-size: calc(13px * var(--fs, 1)); line-height: 1.5; font-weight: 500; overflow-wrap: anywhere; }
+.flow-what { margin: 2px 0 0; font-size: calc(12px * var(--fs, 1)); line-height: 1.5; color: var(--muted-foreground); }
+/* coluna estreita: atividade e fluxo um sobre o outro, para o selo de estado ficar sempre na linha do nome */
+@media (max-width: 960px) { .page-overview .grid-2 { grid-template-columns: minmax(0, 1fr); } }

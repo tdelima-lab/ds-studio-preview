@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 import { loadConfig, readTokenFiles, writeTokenFiles, readMetas, workspacePaths, assertWorkspace, diagnoseCode } from '../../../packages/core/src/node.js';
 import {
   resolveTheme, layerOf, allThemes, cssVarName, setTokenValue, deleteToken, tokensToFigma, figmaToTokens,
-  diffTokenFiles, suggestBump, commitMessage, validate, componentSpec, contrastRatio,
+  diffTokenFiles, suggestBump, commitMessage, validate, splitIssues, componentSpec, contrastRatio,
   normalizeThemes, themeChain, tokenOrigin, brandFile, brandModeFile, ownFiles, isValidThemeId, pruneEmpty, flatten,
   analyzeGridBase, spacingFromTokens, spacingFromFigma, breakpointsFrom, effectiveGridBase, validGridBase, LAYOUT_PRESETS, layoutFromBreakpoints, validateLayoutGrid,
 } from '../../../packages/core/src/index.js';
@@ -20,6 +20,7 @@ import { initWorkspace } from '../../../packages/builder/init.mjs';
 import { git, repoInfo, tokenFilesAtHead, createPullRequest, checkProvider, branchStatus, syncWithBase, startBranch } from './git.js';
 import { publicProviders, getProvider } from './providers.js';
 import { guard, pairingStore } from './guard.js';
+import { collectionModes } from './figma-map.js';
 import { dsError } from '../../../packages/core/src/errors.js';
 import { exportPackage, exportPreview, EXPORT_FORMATS } from '../../../packages/core/src/export.js';
 import { zipSync, strToU8 } from 'fflate';
@@ -371,9 +372,15 @@ app.get('/api/components', h(async (req, res) => {
 app.post('/api/build', h(async (req, res) => {
   const cfg = await config();
   const lines = [];
-  const issues = validate(cfg, await files(), await readMetas(ROOT, cfg));
+  const metas = await readMetas(ROOT, cfg);
+  const issues = validate(cfg, await files(), metas);
   const errors = issues.filter((i) => i.level === 'error');
-  if (errors.length && !req.body?.force) return res.status(422).json({ error: `${errors.length} erro(s) de validação.`, code: 'BUILD_BLOCKED', params: { count: errors.length }, issues });
+  if (errors.length && !req.body?.force) {
+    // Novos × antigos: compara com o último commit. Sem commit (ou sem git), não há com o que comparar.
+    const before = await tokenFilesAtHead(ROOT, cfg.tokensDir);
+    const split = Object.keys(before).length ? splitIssues(validate(cfg, before, metas), errors) : null;
+    return res.status(422).json({ error: `${errors.length} erro(s) de validação.`, code: 'BUILD_BLOCKED', params: { count: errors.length }, issues, split });
+  }
   const manifest = await build({ root: ROOT, platforms: req.body?.platforms ?? cfg.platforms, log: (l) => lines.push(l) });
   const docs = await generateDocs(ROOT);
   lines.push(...docs.map((d) => `✓ ${d}`));
@@ -469,7 +476,6 @@ app.post('/api/figma/import', h(async (req, res) => {
 
 // Coleção do Figma sem mapeamento: a pessoa decide na revisão — ignorar (figma.ignore) ou mapear para uma camada.
 // Fica no dsp.config.json (decisão do time, revisada por PR). Se há leitura pendente, ela é recalculada na hora.
-const slugFile = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'colecao';
 app.post('/api/figma/collections', h(async (req, res) => {
   const { name, action, layer } = req.body ?? {};
   const file = path.join(ROOT, 'dsp.config.json');
@@ -482,20 +488,7 @@ app.post('/api/figma/collections', h(async (req, res) => {
   else if (action === 'unignore') ignore.delete(name);
   else if (action === 'map') {
     if (!col) throw dsError('FIGMA_NOTHING_PENDING', {}, { status: 400, message: 'Leia o Figma de novo para mapear esta coleção' });
-    const L = (await config()).layers;
-    let modes;
-    if (layer === 'semantic') {
-      const themeModes = (await config()).themes.modes;
-      const extra = col.modes.filter((m) => !themeModes.includes(m));
-      if (extra.length) throw dsError('FIGMA_MAP_MODES', { modes: extra.join(', '), theme: themeModes.join(', ') }, { status: 400, message: 'Modos da coleção não batem com os modos dos temas' });
-      modes = Object.fromEntries(col.modes.map((m) => [m, L.semantic.replace('{mode}', m)]));
-    } else {
-      if (col.modes.length > 1) throw dsError('FIGMA_MAP_SINGLE_MODE', { n: col.modes.length }, { status: 400, message: 'Esta camada aceita só coleções de um modo' });
-      const dir = layer === 'primitives' ? L.primitives : layer === 'foundation' ? L.foundation : null;
-      if (layer === 'other') modes = { [col.modes[0]]: `${(await config()).tokensDir ?? 'tokens'}/other/${slugFile(name)}.json` };
-      else if (!dir) throw dsError('FIGMA_MAP_LAYER', { layer: String(layer) }, { status: 400, message: 'Camada inválida' });
-      else modes = { [col.modes[0]]: dir.endsWith('/') ? `${dir}${dir === L.primitives ? '' : `${slugFile(name)}.json`}` : dir };
-    }
+    const modes = collectionModes(await config(), col, layer);
     raw.figma.collections = raw.figma.collections.filter((c) => c.name !== name).concat([{ name, modes }]);
     ignore.delete(name);
   } else throw dsError('FIGMA_COLLECTION_ACTION', { action: String(action) }, { status: 400, message: 'Ação inválida' });
@@ -834,7 +827,10 @@ async function changeSummary() {
   // Arquivos governados alterados (o que de fato entra no commit), além do diff semântico dos tokens
   const pending = (info.changed ?? []).map((c) => c.file.replace(/^"|"$/g, '').split(' -> ').pop())
     .filter((f) => gov.some((g) => f === g || f.startsWith(`${g.replace(/\/$/, '')}/`)));
-  return { cfg, info, diff, bump, issues, pending, message: commitMessage(diff, { scope: cfg.tokensDir ?? 'tokens', files: pending }) };
+  // Tudo commitado numa branch de trabalho: o texto do PR é o do último commit, não "sem alterações".
+  const last = !diff.length && !pending.length && info.hasHead && info.branch !== (cfg.git.baseBranch || 'main')
+    ? await git(ROOT, ['log', '-1', '--format=%B'], { allowFail: true }) : null;
+  return { cfg, info, diff, bump, issues, pending, message: last || commitMessage(diff, { scope: cfg.tokensDir ?? 'tokens', files: pending }) };
 }
 function prBody({ diff, bump, issues }, extra = '') {
   const rows = diff.slice(0, 80).map((c) => `| ${c.kind} | \`${c.name}\` | ${c.layer} | ${c.before !== undefined ? `\`${c.before}\`` : ''} | ${c.after !== undefined ? `\`${c.after}\`` : ''} |`).join('\n');

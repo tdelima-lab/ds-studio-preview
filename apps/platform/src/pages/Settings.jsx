@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Save, PlugZap, Loader2, Check, AlertCircle } from 'lucide-react';
+import { accessProblem } from '../lib/provider-check.js';
 import { api } from '../lib/api.js';
 import { useStudio } from '../lib/store.jsx';
 import { Card, Button, Field, Select, Badge, Alert, Rich } from '../ui/index.jsx';
@@ -78,7 +79,7 @@ export default function Settings() {
         footer={<><SaveButton /><Button variant="outline" icon={testing ? Loader2 : PlugZap} className={testing ? 'is-loading' : ''} disabled={testing} onClick={test}>{t(testing ? 'test.testing' : 'test.test')}</Button>
           {repoDirty && !check && <span className="small muted">{t('check.untested')}</span>}
           {check && !checkStale && (check.ok ? <Badge tone={check.canPush ? 'success' : 'danger'} icon={check.canPush ? Check : AlertCircle}>{check.canPush ? t(check.pushChecked ? 'check.okTested' : 'check.ok', { provider: check.provider, repo: check.fullName }) : t('check.noWrite')}</Badge>
-            : <Badge tone="danger" icon={AlertCircle}>{check.reason === 'Incompleto' ? t('check.incomplete') : check.reason === 'BB_EMAIL_REQUIRED' ? t('check.bbEmail') : ({ 'HTTP 401': t('check.http401'), 'HTTP 403': t('check.http403'), 'HTTP 404': t('check.http404') }[check.reason] ?? t('check.failed', { reason: check.reason }))}</Badge>)}
+            : <Badge tone="danger" icon={AlertCircle}>{t(accessProblem(check).key, accessProblem(check).params)}</Badge>)}
           {checkStale && repoDirty && <span className="small muted">{t('check.stale')}</span>}</>}>
         <div className="stack" style={{ gap: 16 }}>
           <Field label={t('st.provider')} id="g-provider" hint={t('st.provider.hint')}>

@@ -159,7 +159,7 @@ function ReviewTree({ pending, rows, sel, setSelected, toggle, onDecide }) {
   const setGroup = (list, on) => { const n = new Set(sel); for (const c of list) on ? n.add(keyOf(c)) : n.delete(keyOf(c)); setSelected(n); };
   const options = (c) => (c.modes.length > 1
     ? [{ value: 'semantic', label: t('tk.layer.semantic') }]
-    : [{ value: 'foundation', label: t('tk.layer.foundation') }, { value: 'primitives', label: t('tk.layer.primitives') }, { value: 'other', label: t('fg.col.other') }]);
+    : [{ value: 'foundation', label: t('tk.layer.foundation') }, { value: 'primitives', label: t('tk.layer.primitives') }, { value: 'components', label: t('tk.layer.components') }, { value: 'other', label: t('fg.col.other') }]);
   const status = { changes: ['info', 'fg.tree.changes'], same: ['secondary', 'fg.tree.same'], unmapped: ['warning', 'fg.tree.unmapped'], ignored: ['secondary', 'fg.tree.ignored'] };
   const row = (c, depth) => { const k = keyOf(c); return (
     <tr key={k}><td style={{ paddingLeft: 16 + depth * 20 }}><input type="checkbox" className="checkbox" checked={sel.has(k)} onChange={() => toggle(k)} aria-label={t('fg.select', { name: c.name })} /></td>

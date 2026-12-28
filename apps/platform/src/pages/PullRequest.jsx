@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { GitPullRequest, Loader2, ExternalLink, GitBranch, GitCommit, Upload, CheckCircle2, RefreshCw, GitCompare, ShieldCheck } from 'lucide-react';
 import { api, isColor } from '../lib/api.js';
 import { useStudio } from '../lib/store.jsx';
+import { accessProblem } from '../lib/provider-check.js';
 import { Card, Button, Badge, Alert, DiffKind, BumpBadge, Empty, Field, Swatch, Rich } from '../ui/index.jsx';
 import { navigate } from '../App.jsx';
 import { useBranchActions, StartBranchDialog } from '../ui/branch.jsx';
@@ -20,20 +21,35 @@ export default function PullRequest() {
   const [description, setDescription] = useState('');
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState(null);
-  const load = () => api('/api/git/status').then((s) => { setSt(s); setMessage(s.message); setTitle(s.message.split('\n')[0]); });
+  // Título enviado continua na tela até haver algo novo para commitar.
+  const sent = useRef(null);
+  const load = () => api('/api/git/status').then((s) => {
+    setSt(s); setMessage(s.message);
+    if (s.diff.length || s.pending?.length) sent.current = null;
+    setTitle(sent.current ?? s.message.split('\n')[0]);
+  });
+  // Testa o token antes do clique: sem isso, a falta de acesso só aparecia no push, com o commit já feito.
+  const [access, setAccess] = useState(null);
+  const [testing, setTesting] = useState(false);
+  const testAccess = useCallback(() => {
+    setTesting(true);
+    return api('/api/git/check').then(setAccess).catch((e) => setAccess({ ok: false, reason: e.message })).finally(() => setTesting(false));
+  }, []);
+  useEffect(() => { testAccess(); }, [testAccess, config?.workspace?.path, config?.git?.provider, config?.git?.owner, config?.git?.repo]);
   useEffect(() => { load(); }, [version]);
   if (!st) return null;
   const rv = st.reviewName === 'merge request' ? 'mr' : 'pr';
   const review = t(`pr.review.${rv}`);
   const abbr = rv.toUpperCase();
   const errors = st.issues.filter((i) => i.level === 'error');
-  const ready = st.info.isRepo && st.hasToken && st.git.owner && st.git.repo && (st.diff.length > 0 || st.pending?.length > 0 || (branch && !branch.onBase && branch.ahead > 0));
+  const problem = st.hasToken && st.git.owner && st.git.repo ? accessProblem(access) : null; // sem token ou repositório, o aviso de configuração já diz
+  const ready = !problem && st.info.isRepo && st.hasToken && st.git.owner && st.git.repo && (st.diff.length > 0 || st.pending?.length > 0 || (branch && !branch.onBase && branch.ahead > 0));
   // nada para commitar: o botão só envia a branch e abre (ou atualiza) o PR
   const nothingToCommit = !st.diff.length && !st.pending?.length;
 
   const open = async () => {
     setBusy(true); setResult(null);
-    try { const r = await api('/api/git/pr', { method: 'POST', body: { title, message, description } }); setResult(r); toast(t(r.updated ? 'toast.prUpdated' : 'toast.prOpened'), r.url, 'success'); bump(); }
+    try { const r = await api('/api/git/pr', { method: 'POST', body: { title, message, description } }); setResult(r); sent.current = title; toast(t(r.updated ? 'toast.prUpdated' : 'toast.prOpened'), r.url, 'success'); bump(); }
     catch (e) { setResult({ error: errText(e), log: e.data?.log, pushed: e.data?.pushed }); toast(t('fail.pr'), errText(e), 'error'); }
     finally { setBusy(false); refreshBranch(false); }
   };
@@ -48,6 +64,16 @@ export default function PullRequest() {
       {st.info.nestedIn && <Alert tone="danger" title={t('error.WORKSPACE_NESTED_REPO', { path: config?.workspace?.path, parent: st.info.nestedIn })} />}
       {!st.info.isRepo && !st.info.nestedIn && <Alert tone="warning" title={t('pr.notRepo')}><Rich text={t('pr.notRepo.d', { provider: st.provider })} /></Alert>}
       {st.info.isRepo && (!st.hasToken || !st.git.owner) && <Alert tone="warning" title={t('pr.notConfigured', { provider: st.provider })}>{t('pr.notConfigured.d')} <a href="#/settings">{t('nav.settings')}</a>.</Alert>}
+      {problem && (
+        <Alert tone="warning" title={t('pr.noAccess', { provider: st.provider, repo: `${st.git.owner}/${st.git.repo}` })}>
+          <p style={{ margin: 0 }}>{t(problem.key, problem.params)}</p>
+          <p style={{ margin: '4px 0 0' }}>{t('pr.noAccess.d', { abbr })}</p>
+          <div className="row" style={{ gap: 8, marginTop: 12 }}>
+            <Button size="sm" variant="outline" icon={testing ? Loader2 : RefreshCw} className={testing ? 'is-loading' : ''} disabled={testing} onClick={testAccess}>{t(testing ? 'test.testing' : 'pr.noAccess.retry')}</Button>
+            <a className="btn btn-sm btn-ghost" href="#/settings">{t('nav.settings')}</a>
+          </div>
+        </Alert>
+      )}
 
       {branch?.isRepo && branch.hasHead && (
         <Card title={t('br.title')} description={t('br.d', { base: branch.base, abbr })}

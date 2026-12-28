@@ -22,6 +22,16 @@ const scalarKey = (v) => String(v).trim().toLowerCase().replace(/\s+/g, ' ');
 const rgbKey = ({ r, g, b }) => [r, g, b].map((x) => Math.round(x * 255)).join(',');
 const colorKey = (c) => `${rgbKey(c)},${Math.round(c.a * 100)}`;
 
+const issueKey = (i) => [i.rule, i.file ?? '', i.name ?? '', i.message].join('\0');
+/**
+ * Separa os problemas que já estavam no último commit dos que entraram agora.
+ * Sem isso, 312 erros herdados de uma biblioteca parecem culpa de quem acabou de aplicar 143 tokens certos.
+ */
+export function splitIssues(before, now) {
+  const seen = new Set(before.map(issueKey));
+  return { fresh: now.filter((i) => !seen.has(issueKey(i))), known: now.filter((i) => seen.has(issueKey(i))) };
+}
+
 /**
  * Regras de governança do DS. Retorna [{ level: 'error'|'warning', rule, name, file, params, message }].
  * `rule` + `params` são o contrato: a interface traduz (issue.<rule> em PT/EN). `message` fica para a CLI e logs.

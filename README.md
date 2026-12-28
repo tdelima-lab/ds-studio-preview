@@ -6,7 +6,7 @@ A **local** tool for designers to create, test and ship a design system, from Fi
 
 ![Overview: the flow from Figma to pull request and the health score of the design system](docs/images/overview.en.png)
 
-> **Evaluation version (v0.1.2).** You can try DS Studio for free for up to 31 days, for yourself or your company. It works end to end, and it has [known limits](#known-limits). Tell me what you think in the [issues](https://github.com/tdelima-lab/ds-studio-preview/issues).
+> **Preview version (v0.1.3).** You can use DS Studio for free, with no time limit, for your own work or inside your company. It works end to end, and it has [known limits](#known-limits). Tell me what you think in the [issues](https://github.com/tdelima-lab/ds-studio-preview/issues).
 
 ## What it does
 
@@ -104,8 +104,8 @@ Open an [issue](https://github.com/tdelima-lab/ds-studio-preview/issues): what y
 
 ## License
 
-DS Studio is **not open source**. This version is under the [PolyForm Free Trial License 1.0.0](LICENSE.md): you may use and change it to evaluate it, for less than 32 consecutive days, and you may not distribute copies. To keep using it after that, get in touch through the [issues](https://github.com/tdelima-lab/ds-studio-preview/issues).
+DS Studio is **not open source**. This version is under the [PolyForm Internal Use License 1.0.0](LICENSE.md): you may use and change it for your own work or your company's internal operations, with no time limit, and you may not distribute it, changed or not. For any other use, get in touch through the [issues](https://github.com/tdelima-lab/ds-studio-preview/issues).
 
 **What you create is yours.** Your tokens, themes and components are not covered by that license. The starter files that `init` copies are under the [MIT license](templates/LICENSE).
 
-**When the evaluation period ends**, this repository may be closed. Your design system stays with you, but its `ds-studio` dependency points here, so installing it again and the validation in CI would stop working.
+**This repository may be closed later.** Your copy and your design system stay with you, but your design system's `ds-studio` dependency points here, so installing it again and the validation in CI would stop working.

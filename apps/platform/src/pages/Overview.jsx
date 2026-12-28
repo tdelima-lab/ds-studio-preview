@@ -1,11 +1,46 @@
 import { useEffect, useState } from 'react';
-import { Braces, GitCompare, ShieldCheck, Hammer, Activity } from 'lucide-react';
+import { Braces, GitCompare, ShieldCheck, Hammer, Activity, CheckCircle2, AlertTriangle, CircleDashed, MinusCircle } from 'lucide-react';
 import { api } from '../lib/api.js';
 import { useStudio } from '../lib/store.jsx';
 import { figmaStep } from '../lib/figma-state.js';
 import { Card, Badge, BumpBadge, Empty, Rich, CurtainNumber, Skeleton, SkeletonGate, Pending, Tooltip } from '../ui/index.jsx';
 import { navigate } from '../App.jsx';
 import { HealthCard, LastChangeCard, ThemeTree, OverviewSkeleton } from './OverviewHealth.jsx';
+
+// Estado de cada passo na linha do tempo: cor, ícone e texto (nunca só cor).
+const FLOW_STATUS = {
+  done: { tone: 'success', icon: CheckCircle2 },
+  warn: { tone: 'warning', icon: AlertTriangle },
+  todo: { tone: 'secondary', icon: CircleDashed },
+  off: { tone: 'secondary', icon: MinusCircle },
+  unknown: { tone: 'secondary', icon: MinusCircle },
+};
+
+/** Os mesmos passos da faixa do topo, em linha do tempo: o que é, como está agora e para que serve. */
+function FlowTimeline({ steps }) {
+  const { t } = useStudio();
+  return (
+    <ol className="flow-line">
+      {steps.map((s, i) => {
+        const status = s.off ? 'off' : s.unknown ? 'unknown' : s.s || 'todo';
+        const { tone, icon } = FLOW_STATUS[status];
+        return (
+          <li key={s.path} className={`flow-item ${s.loading ? 'loading' : status}`}>
+            <span className="num" aria-hidden>{i + 1}</span>
+            <div className="flow-body">
+              <div className="flow-head">
+                {s.off ? <b>{s.t}</b> : <button type="button" className="link" onClick={() => navigate(s.path)}><b>{s.t}</b></button>}
+                <Pending loading={Boolean(s.loading)} sk={<Skeleton w={72} h={20} radius={999} />}><Badge tone={tone} icon={icon}>{t(s.label ?? `ov.flow.status.${status}`)}</Badge></Pending>
+              </div>
+              <div className="flow-now"><Pending loading={Boolean(s.loading)} sk={<Skeleton w={150} h={10} />}>{s.off ? t('nav.components.none') : s.unknown ? t('ov.flow.unknown') : s.d}</Pending></div>
+              <p className="flow-what">{t(`ov.how.${s.path}`)}</p>
+            </div>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
 
 export default function Overview() {
   const { theme, figma, config, version, componentCount, t, ago, activityText } = useStudio();
@@ -30,13 +65,15 @@ export default function Overview() {
   const figmaText = fig.state === 'warn'
     ? [fig.changes && t('ov.step.figma.changes', { n: fig.changes }), fig.unmapped && t('ov.step.figma.unmapped', { n: fig.unmapped })].filter(Boolean).join(' · ')
     : figma.connected ? t('ov.step.figma.on', { file: figma.plugin?.fileName ? ` · ${figma.plugin.fileName}` : '' }) : t('ov.step.figma.off');
+  // loading: ainda não chegou · unknown: a leitura do git falhou, então não dá para dizer que está em dia
+  const gitWait = { loading: git === undefined, unknown: git === null };
   const steps = [
-    { path: 'figma', t: t('nav.figma'), d: figmaText, s: fig.state },
-    { path: 'tokens', t: t('nav.tokens'), d: t('ov.step.tokens', { n: theme.length }), s: errors.length ? 'warn' : 'done' },
+    { path: 'figma', t: t('nav.figma'), d: figmaText, s: fig.state, loading: !figma.queue && !figma.offline },
+    { path: 'tokens', t: t('nav.tokens'), d: errors.length ? t('ov.step.tokens.errors', { n: theme.length, errors: errors.length }) : t('ov.step.tokens', { n: theme.length }), s: errors.length ? 'warn' : 'done', ...gitWait },
     { path: 'themes', t: t('nav.themes'), d: t('ov.step.themes', { n: themes }), s: 'done' },
-    { path: 'components', t: t('nav.components'), d: t('ov.step.components', { n: components.length, fails: contrastErrors.length }), s: componentCount === 0 ? '' : contrastErrors.length ? 'warn' : 'done', off: componentCount === 0 },
-    { path: 'build', t: t('nav.build'), d: manifest ? `${manifest.platforms.join(', ')} · ${ago(manifest.builtAt)}` : t('ov.step.build.none'), s: manifest ? 'done' : '' },
-    { path: 'pr', t: t('nav.pr'), d: git?.diff.length ? t('ov.step.pr', { n: git.diff.length }) : t('ov.step.pr.none'), s: git?.diff.length ? 'warn' : 'done' },
+    { path: 'components', t: t('nav.components'), d: t('ov.step.components', { n: components.length, fails: contrastErrors.length }), s: componentCount === 0 ? '' : contrastErrors.length ? 'warn' : 'done', off: componentCount === 0, ...gitWait },
+    { path: 'build', t: t('nav.build'), d: manifest ? `${manifest.platforms.join(', ')} · ${ago(manifest.builtAt)}` : t('ov.step.build.none'), s: manifest ? 'done' : '', loading: manifest === undefined, label: manifest ? 'ov.flow.status.built' : undefined },
+    { path: 'pr', t: t('nav.pr'), d: git?.diff.length ? t('ov.step.pr', { n: git.diff.length }) : t('ov.step.pr.none'), s: git?.diff.length ? 'warn' : 'done', ...gitWait },
   ];
 
   return (
@@ -85,9 +122,8 @@ export default function Overview() {
           ) : <Empty icon={Activity} title={t('ov.activity.empty')}>{t('ov.activity.empty.d')}</Empty>}
         </Card>
         <Card title={t('ov.how')} description={t('ov.how.d')}>
-          <ol className="stack small" style={{ paddingLeft: 18, margin: 0 }}>
-            {['figma', 'adjust', 'docs', 'build', 'push', 'pr'].map((k) => <li key={k}><Rich text={t(`ov.how.${k}`)} /></li>)}
-          </ol>
+          {/* mesmos passos da faixa do topo e do menu: nome, ordem e número não podem divergir */}
+          <FlowTimeline steps={steps} />
         </Card>
       </div>
     </div>
